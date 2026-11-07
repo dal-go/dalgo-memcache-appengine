@@ -2,7 +2,7 @@ package dalgo2memcachegae
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 
 	"github.com/dal-go/record"
 	"google.golang.org/appengine/v2/memcache"

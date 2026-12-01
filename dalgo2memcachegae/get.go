@@ -2,7 +2,8 @@ package dalgo2memcachegae
 
 import (
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 
@@ -59,7 +60,7 @@ func getRecord(
 		var item *memcache.Item
 		if item, err = memcacheGet(ctx, mk); err == nil {
 			record.SetError(nil) // We must indicate we are going to access data for unmarshalling
-			if err = json.Unmarshal(item.Value, record.Data()); err == nil {
+			if err = json.Unmarshal(item.Value, record.Data(), jsonv1.DefaultOptionsV1()); err == nil {
 				debugf(ctx, "cache hit on key=%s returned in %v", mk, time.Since(started))
 				return // No need t get the record from the database
 			} else { // Ignore the error and try to get the record from the database
@@ -82,7 +83,7 @@ func getRecord(
 }
 
 func setRecordToCache(ctx context.Context, record dalrecord.Record, caller string) error {
-	value, err := json.Marshal(record.Data())
+	value, err := json.Marshal(record.Data(), jsonv1.DefaultOptionsV1())
 	if err != nil {
 		return err
 	}

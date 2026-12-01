@@ -2,7 +2,8 @@ package dalgo2memcachegae
 
 import (
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"slices"
 	"strings"
@@ -28,7 +29,7 @@ func (t *transaction) addRecordsForCaching(ctx context.Context, record ...dalrec
 			continue
 		}
 		key := r.Key()
-		if value, err := json.Marshal(r.Data()); err != nil {
+		if value, err := json.Marshal(r.Data(), jsonv1.DefaultOptionsV1()); err != nil {
 			Warningf(ctx, "failed to marshal record data for key=%s: %v", key, err)
 			t.itemsForCaching = append(t.itemsForCaching, &memcache.Item{Key: key.String()})
 		} else {

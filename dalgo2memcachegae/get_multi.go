@@ -2,7 +2,8 @@ package dalgo2memcachegae
 
 import (
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 
 	"github.com/dal-go/record"
 	"google.golang.org/appengine/v2/memcache"
@@ -36,7 +37,7 @@ func getMultiRecords(
 			for key, item := range itemsByKey {
 				r := recordsByKey[key]
 				r.SetError(nil)
-				if err = json.Unmarshal(item.Value, r.Data()); err == nil {
+				if err = json.Unmarshal(item.Value, r.Data(), jsonv1.DefaultOptionsV1()); err == nil {
 					delete(recordsByKey, key)
 					Debugf(ctx, "memcache4dalgo.getMultiRecords: hit %s", key)
 				}
@@ -69,7 +70,7 @@ func setRecordsToCache(ctx context.Context, records []record.Record, caller stri
 		}
 		mk := key.String()
 		var value []byte
-		if value, err = json.Marshal(r.Data()); err == nil {
+		if value, err = json.Marshal(r.Data(), jsonv1.DefaultOptionsV1()); err == nil {
 			items = append(items, &memcache.Item{Value: value, Key: mk})
 			mks = append(mks, mk)
 		}
